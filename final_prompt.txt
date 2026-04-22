@@ -1,0 +1,59 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/werkzeug
+- Local repo: /tmp/bugbash_gen-case__werkzeug__structured-error-logging__api-contract__d5b30857_gpt-5.4_q_wp395w/repo  (read & edit files here)
+- Docker container: bugbash-f5253d7b  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Error messages look different after upgrading
+
+Hi, I recently upgraded werkzeug in my project and noticed that error messages coming from HTTP errors seem to have a slightly different format than before. I have a monitoring pipeline that ingests log lines from my Flask app, and after the upgrade, some of my alerting rules stopped matching because the shape of the error text changed.
+
+I first noticed it when one of our automated health checks started flagging false positives. We parse the text output of HTTP error responses in our log aggregator and suddenly the pattern didn't match anymore. The status information appears to be presented differently than it used to be — something about the way the status code appears in the text output.
+
+I'm running on Python 3.11 on Ubuntu 22.04. I tried downgrading back to the previous version and the issue went away, so it's definitely something that changed in the latest code.
+
+To reproduce, something like this shows the issue:
+
+```python
+from werkzeug.exceptions import NotFound
+
+err = NotFound()
+print(str(err))
+```
+
+The printed output just looks different than it did before. I'm not sure exactly what changed but our regex-based log parser is no longer picking it up correctly. My colleague thinks maybe it's a Unicode/encoding issue but I'm not sure — the text content itself seems the same, just the overall shape of the line is slightly off.
+
+This is causing problems for us in production because we rely on the textual representation of these errors for our monitoring dashboards. Any string changes, even cosmetic ones, break our alerting pipeline.
+
+Is this an intentional change? Was there some kind of formatting standardization that happened? I didn't see anything in the changelog about it.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-f5253d7b bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__werkzeug__structured-error-logging__api-contract__d5b30857_gpt-5.4_q_wp395w/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-f5253d7b bash -c "cd /repo && python3 -m pytest tests/test_exceptions.py::test_exception_repr -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__werkzeug__structured-error-logging__api-contract__d5b30857_gpt-5.4_q_wp395w/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__werkzeug__structured-error-logging__api-contract__d5b30857_gpt-5.4_q_wp395w/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-f5253d7b bash -c "cd /repo && python3 -m pytest tests/test_exceptions.py::test_exception_repr -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__werkzeug__structured-error-logging__api-contract__d5b30857_gpt-5.4_q_wp395w/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

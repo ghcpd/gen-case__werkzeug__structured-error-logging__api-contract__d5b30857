@@ -189,11 +189,11 @@ class HTTPException(Exception):
 
     def __str__(self) -> str:
         code = self.code if self.code is not None else "???"
-        return f"[{code}] {self.name}: {self.description}"
+        return f"{code} {self.name}: {self.description}"
 
     def __repr__(self) -> str:
         code = self.code if self.code is not None else "???"
-        return f"<{type(self).__name__} '[{code}] {self.name}'>"
+        return f"<{type(self).__name__} '{code}: {self.name}'>"
 
 
 class BadRequest(HTTPException):
